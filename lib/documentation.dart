@@ -1,11 +1,6 @@
-/// ignore_for_file: unnecessary_brace_in_string_interps, sort_child_properties_last, sized_box_for_whitespace, prefer_const_constructors
-
 // ignore_for_file: sort_child_properties_last, unnecessary_new, avoid_print, non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_string_interpolations, prefer_const_constructors, sized_box_for_whitespace, prefer_is_empty, prefer_const_literals_to_create_immutables, avoid_unnecessary_containers
 
-import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
-import 'package:url_launcher/link.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DocumentationPage extends StatefulWidget {
@@ -60,7 +55,6 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 300,
               decoration: BoxDecoration(
                 color: Colors.blue,
               ),
@@ -86,7 +80,6 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 450,
               decoration: BoxDecoration(
                 color: Colors.blue,
               ),
@@ -168,7 +161,6 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 450,
               decoration: BoxDecoration(
                 color: Colors.blue,
               ),
@@ -197,7 +189,6 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 100,
               decoration: BoxDecoration(
                 color: Colors.blue,
               ),
@@ -223,7 +214,6 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 100,
               decoration: BoxDecoration(
                 color: Colors.blue,
               ),
@@ -260,24 +250,11 @@ class _DocumentationPageState extends State<DocumentationPage> {
             ),
             Container(
               width: double.infinity,
-              height: 200,
               decoration: BoxDecoration(
                 color: Color.fromARGB(255, 30, 124, 201),
               ),
               child: Column(
                 children: [
-                  InkWell(
-                    child: Text(
-                      "Shared Preferences Tutorial",
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-                    onTap: () {
-                      launchUrl(Uri.parse(
-                          "https://medium.flutterdevs.com/using-sharedpreferences-in-flutter-251755f07127"));
-                    },
-                  ),
                   InkWell(
                     child: Text(
                       "Shared Preferences Tutorial",
