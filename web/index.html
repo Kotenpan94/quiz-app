@@ -1,59 +1,62 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="project3">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quiz Time! · Gabe Goldsteen</title>
+  <meta name="description" content="A trivia and study quiz where you can write your own questions. A Flutter app by Gabe Goldsteen, remade from an IGME 340 project.">
+  <meta name="theme-color" content="#121019">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>project3</title>
   <link rel="manifest" href="manifest.json">
-
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    var serviceWorkerVersion = null;
-  </script>
-  <!-- This script adds the flutter initialization JS code -->
-  <script src="flutter.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@700&family=Silkscreen&display=swap">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <script>
-    window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        },
-        onEntrypointLoaded: function(engineInitializer) {
-          engineInitializer.initializeEngine().then(function(appRunner) {
-            appRunner.runApp();
-          });
-        }
-      });
-    });
-  </script>
+  <header class="site-header">
+    <div class="wrap">
+      <!-- TODO: point this at the live portfolio URL once it has one -->
+      <a class="brand" href="#" aria-label="Gabe Goldsteen portfolio">
+        <span class="monogram" aria-hidden="true">GG</span>
+        <span class="brand-name">Gabe Goldsteen</span>
+      </a>
+      <a class="back-link" href="#">&larr; Back to portfolio</a>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="intro">
+      <p class="eyebrow">Flutter · Dart · Local storage</p>
+      <h1>Quiz Time!</h1>
+      <p class="lede">A trivia game that doubles as a study tool. Answer four-choice questions, learn the right answer when you miss, and write your own questions to study from.</p>
+      <p class="links">
+        <a href="https://github.com/Kotenpan94/quiz-app" target="_blank" rel="noopener">Source on GitHub</a>
+       
+      </p>
+    </section>
+
+    <section class="device" aria-label="Quiz Time! app">
+      <div class="screen">
+        <div id="app"></div>
+        <div class="loading" id="loading" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading app</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Gabe Goldsteen · Quiz Time!</span>
+      <a href="https://github.com/Kotenpan94" target="_blank" rel="noopener">GitHub</a>
+      <p class="meta">Built with Flutter · IGME 340 at RIT, spring 2023, remade in 2026</p>
+    </div>
+  </footer>
+
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

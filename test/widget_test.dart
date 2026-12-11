@@ -16,6 +16,10 @@ Future<QuestionStore> _storeIn(WidgetTester tester) async =>
     (await tester.runAsync(_loadedStore))!;
 
 Future<void> _pumpApp(WidgetTester tester, QuestionStore store) async {
+  // A phone-sized screen.
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(home: HomePage(store: store)));
   await tester.pumpAndSettle();
 }
@@ -57,42 +61,53 @@ void main() {
     final store = await _storeIn(tester);
     await _pumpApp(tester, store);
     final total = store.all.length;
-    expect(find.text('Question 1 of $total  ·  Score: 0'), findsOneWidget);
+    await tester.tap(find.text('Start quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('QUESTION 1 / $total'), findsOneWidget);
 
     // Tap the right answer three times: still one point.
     final right = store.all.first.correctAnswer;
     await tester.tap(find.text(right));
-    await tester.tap(find.text(right));
-    await tester.tap(find.text(right));
+    await tester.tap(find.text(right), warnIfMissed: false);
+    await tester.tap(find.text(right), warnIfMissed: false);
     await tester.pump();
-    expect(find.text('Question 1 of $total  ·  Score: 1'), findsOneWidget);
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.bySemanticsLabel('Score 1'), findsOneWidget);
 
-    // Answer the rest with whatever is first on screen.
+    // Miss every other question on purpose.
     for (var i = 1; i < total; i++) {
       await tester.tap(find.text('Next question'));
+      await tester.pumpAndSettle();
+      final q = store.all[i];
+      final wrong = q.answers.firstWhere((a) => a != q.correctAnswer);
+      await tester.tap(find.text(wrong));
       await tester.pump();
-      await tester.tap(find.text(store.all[i].answers.first));
-      await tester.pump();
+      expect(find.text('Not quite. It was ${q.correctAnswer}.'), findsOneWidget);
     }
     await tester.tap(find.text('See results'));
     await tester.pumpAndSettle();
-    expect(find.text('Quiz complete!'), findsOneWidget);
-    expect(store.lastTotal, total);
+    expect(find.text('QUIZ COMPLETE'), findsOneWidget);
+    expect(find.text('REVIEW · ${total - 1} MISSED'), findsOneWidget);
+    expect(store.lastScore, 1);
+    expect(store.bestScore, 1);
   });
 
-  testWidgets('Next without an answer asks for one', (tester) async {
+  testWidgets('Next stays disabled until an answer is picked', (tester) async {
     await _pumpApp(tester, await _storeIn(tester));
-    await tester.tap(find.text('Next question'));
-    await tester.pump();
-    expect(find.text('Please select an answer first.'), findsOneWidget);
+    await tester.tap(find.text('Start quiz'));
+    await tester.pumpAndSettle();
+    final button = tester.widget<FilledButton>(
+        find.ancestor(of: find.text('Pick an answer'), matching: find.byType(FilledButton)));
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('Create validates, saves, and keeps the quiz tab alive',
       (tester) async {
     final store = await _storeIn(tester);
     await _pumpApp(tester, store);
-    final first = store.all.first.correctAnswer;
-    await tester.tap(find.text(first));
+    await tester.tap(find.text('Start quiz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(store.all.first.correctAnswer));
     await tester.pump();
 
     await tester.tap(find.text('Create'));
@@ -120,9 +135,20 @@ void main() {
     expect(store.custom.single.correctAnswer, 'Purple');
     expect(find.text('Best color?'), findsOneWidget);
 
-    // Back on the quiz, the earlier pick is still there.
-    await tester.tap(find.text('Game'));
+    // Delete, then undo (after the "saved" snackbar goes away).
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Score: 1'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Delete'));
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(store.custom, isEmpty);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.custom.single.prompt, 'Best color?');
+
+    // Back on the quiz, the earlier pick is still there.
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
   });
 }

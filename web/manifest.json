@@ -1,11 +1,11 @@
 {
-    "name": "project3",
-    "short_name": "project3",
+    "name": "Quiz Time!",
+    "short_name": "Quiz Time",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#121019",
+    "theme_color": "#121019",
+    "description": "A trivia and study quiz by Gabe Goldsteen.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

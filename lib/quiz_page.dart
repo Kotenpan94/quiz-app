@@ -3,8 +3,11 @@ import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'about_sheet.dart';
 import 'question.dart';
 import 'question_store.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 /// A question with its answers in the order they are shown this round.
 class _RoundQuestion {
@@ -19,7 +22,12 @@ class _RoundQuestion {
   final String prompt;
   final List<String> answers;
   late final int correct;
+  int? picked;
+
+  bool get gotIt => picked == correct;
 }
+
+enum _Phase { start, playing, results }
 
 class QuizPage extends StatefulWidget {
   const QuizPage({super.key, required this.store});
@@ -35,172 +43,529 @@ class _QuizPageState extends State<QuizPage> {
   final _correctPlayer = AudioPlayer();
   final _wrongPlayer = AudioPlayer();
 
+  _Phase _phase = _Phase.start;
   List<_RoundQuestion> _round = [];
   int _index = 0;
-  int _score = 0;
-  int? _chosen; // index of the answer the player picked, null until they pick
-  bool _finished = false;
+  bool _newBest = false;
 
-  @override
-  void initState() {
-    super.initState();
-    widget.store.addListener(_onStoreChanged);
-    _startRound();
-  }
+  QuestionStore get store => widget.store;
+  _RoundQuestion get _q => _round[_index];
+  int get _score => _round.where((q) => q.gotIt).length;
 
   @override
   void dispose() {
-    widget.store.removeListener(_onStoreChanged);
     _correctPlayer.dispose();
     _wrongPlayer.dispose();
     super.dispose();
   }
 
-  void _onStoreChanged() {
-    // Pick up new questions only when no round is in progress.
-    if (_round.isEmpty || (_index == 0 && _chosen == null) || _finished) {
-      setState(() {
-        if (!_finished) _startRound();
-      });
-    }
+  void _start() {
+    setState(() {
+      _round = store.all.map((q) => _RoundQuestion(q, _rng)).toList();
+      _index = 0;
+      _phase = _Phase.playing;
+    });
   }
 
-  void _startRound() {
-    _round = widget.store.all.map((q) => _RoundQuestion(q, _rng)).toList();
-    _index = 0;
-    _score = 0;
-    _chosen = null;
-    _finished = false;
-  }
+  void _quit() => setState(() => _phase = _Phase.start);
 
   void _choose(int answer) {
-    if (_chosen != null) return; // one answer per question
-    final right = answer == _round[_index].correct;
-    setState(() {
-      _chosen = answer;
-      if (right) _score++;
-    });
-    _playSound(right);
+    if (_q.picked != null) return; // one answer per question
+    setState(() => _q.picked = answer);
+    _playSound(_q.gotIt);
   }
 
   Future<void> _playSound(bool right) async {
+    if (store.muted) return;
     try {
       await (right ? _correctPlayer : _wrongPlayer)
           .play(AssetSource(right ? 'correctanswer.mp3' : 'wronganswer.mp3'));
     } catch (_) {
-      // Sound is a nice extra; a blocked or missing player shouldn't break the quiz.
+      // Sound is a nice extra; a blocked player shouldn't break the quiz.
     }
   }
 
-  void _next() {
-    if (_chosen == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Please select an answer first.'),
-        behavior: SnackBarBehavior.floating,
-      ));
+  Future<void> _next() async {
+    if (_index < _round.length - 1) {
+      setState(() => _index++);
       return;
     }
-    if (_index == _round.length - 1) {
-      widget.store.recordScore(_score, _round.length);
-      setState(() => _finished = true);
-    } else {
-      setState(() {
-        _index++;
-        _chosen = null;
-      });
-    }
-  }
-
-  Color _answerColor(int i) {
-    if (_chosen == null) return Colors.grey;
-    if (i == _round[_index].correct) return Colors.green;
-    if (i == _chosen) return Colors.red;
-    return Colors.grey.shade700;
+    final best = await store.recordScore(_score, _round.length);
+    if (!mounted) return;
+    setState(() {
+      _newBest = best;
+      _phase = _Phase.results;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.store.loaded) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (_round.isEmpty) {
-      return const Center(child: Text('No questions yet. Add some in Create.'));
-    }
-    if (_finished) return _results();
-
-    final q = _round[_index];
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Question ${_index + 1} of ${_round.length}  ·  Score: $_score',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.bold)),
-          if (_index == 0 && widget.store.lastScore != null)
-            Text(
-                'Last time: ${widget.store.lastScore} of ${widget.store.lastTotal}',
-                textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(20),
-            color: Colors.blue[300],
-            child: Text(q.prompt,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, color: Colors.black)),
-          ),
-          const SizedBox(height: 16),
-          for (var i = 0; i < q.answers.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Material(
-                color: _answerColor(i),
-                child: InkWell(
-                  onTap: _chosen == null ? () => _choose(i) : null,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(q.answers[i],
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 18, color: Colors.black)),
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _next,
-            child: Text(
-                _index == _round.length - 1 ? 'See results' : 'Next question'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _results() {
-    final store = widget.store;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Quiz complete!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Text('You got $_score out of ${_round.length} right.',
-                style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 4),
-            Text('Best score: ${store.bestScore}'),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => setState(_startRound),
-              child: const Text('Play again'),
-            ),
-          ],
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: KeyedSubtree(
+          key: ValueKey('$_phase$_index'),
+          child: switch (_phase) {
+            _Phase.start => _startView(),
+            _Phase.playing => _questionView(),
+            _Phase.results => _resultsView(),
+          },
         ),
       ),
     );
   }
+
+  // ---------------------------------------------------------------- start
+
+  Widget _startView() {
+    final count = store.all.length;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 8, 24),
+      children: [
+        PageHeader(
+          eyebrow: 'TRIVIA · STUDY',
+          title: 'Quiz Time!',
+          actions: [
+            _muteButton(),
+            IconButton(
+              tooltip: 'About this app',
+              onPressed: () => showAbout(context),
+              icon: const Icon(Icons.info_outline_rounded, color: Night.muted),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
+              const Text(
+                'Pick the right answer out of four. Miss one and you see the '
+                'right answer, so you learn as you go. Write your own questions '
+                'in Create.',
+                style: TextStyle(color: Night.muted, height: 1.5, fontSize: 15),
+              ),
+              const SizedBox(height: 24),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        _Stat(
+                            label: 'QUESTIONS',
+                            value: store.loaded ? '$count' : '…'),
+                        _Stat(
+                          label: 'LAST',
+                          value: store.lastScore == null
+                              ? '–'
+                              : '${store.lastScore}/${store.lastTotal}',
+                        ),
+                        _Stat(
+                          label: 'BEST',
+                          value: store.bestScore == null
+                              ? '–'
+                              : '${store.bestScore}/${store.bestTotal}',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: store.loaded && count > 0 ? _start : null,
+                      style: bigButton,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: const Text('Start quiz'),
+                    ),
+                  ],
+                ),
+              ),
+              if (store.custom.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Includes ${store.custom.length} of your own '
+                  '${store.custom.length == 1 ? 'question' : 'questions'}.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Night.muted, fontSize: 13),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _muteButton() => IconButton(
+        tooltip: store.muted ? 'Turn sound on' : 'Mute',
+        onPressed: () => store.setMuted(!store.muted),
+        icon: Icon(
+          store.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+          color: Night.muted,
+        ),
+      );
+
+  // ------------------------------------------------------------- question
+
+  Widget _questionView() {
+    final q = _q;
+    final answered = q.picked != null;
+    final last = _index == _round.length - 1;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Quit quiz',
+                onPressed: _quit,
+                icon: const Icon(Icons.close_rounded, color: Night.muted),
+              ),
+              Expanded(
+                child: Text(
+                  'QUESTION ${_index + 1} / ${_round.length}',
+                  textAlign: TextAlign.center,
+                  style: Night.eyebrow(),
+                ),
+              ),
+              _ScoreChip(score: _score),
+              const SizedBox(width: 8),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                end: (_index + (answered ? 1 : 0)) / _round.length,
+              ),
+              duration: const Duration(milliseconds: 300),
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 6,
+                backgroundColor: Night.line,
+                color: Night.accent,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+            children: [
+              Panel(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                child: Text(
+                  q.prompt,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: Night.display,
+                    fontVariations: Night.bold,
+                    fontSize: 21,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              for (var i = 0; i < q.answers.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _AnswerTile(
+                    letter: String.fromCharCode(65 + i),
+                    text: q.answers[i],
+                    state: !answered
+                        ? _TileState.idle
+                        : i == q.correct
+                            ? _TileState.right
+                            : i == q.picked
+                                ? _TileState.wrong
+                                : _TileState.faded,
+                    onTap: answered ? null : () => _choose(i),
+                  ),
+                ),
+              AnimatedOpacity(
+                opacity: answered ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    !answered
+                        ? ' '
+                        : q.gotIt
+                            ? 'Correct!'
+                            : 'Not quite. It was ${q.answers[q.correct]}.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontVariations: Night.semibold,
+                      color: q.gotIt ? Night.good : Night.bad,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: answered ? _next : null,
+              style: bigButton,
+              child: Text(
+                !answered
+                    ? 'Pick an answer'
+                    : last
+                        ? 'See results'
+                        : 'Next question',
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------- results
+
+  Widget _resultsView() {
+    final total = _round.length;
+    final pct = total == 0 ? 0 : _score / total;
+    final verdict = pct == 1
+        ? 'Perfect score!'
+        : pct >= 0.7
+            ? 'Nicely done.'
+            : pct >= 0.4
+                ? 'Not bad. Study up and try again.'
+                : 'Rough round. Review the answers below.';
+    final missed = _round.where((q) => !q.gotIt).toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      children: [
+        Text('QUIZ COMPLETE',
+            textAlign: TextAlign.center, style: Night.eyebrow()),
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '$_score'),
+            TextSpan(
+              text: ' / $total',
+              style: const TextStyle(color: Night.muted, fontSize: 28),
+            ),
+          ]),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: Night.display,
+            fontVariations: Night.bold,
+            fontSize: 56,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(verdict,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 17, color: Night.text)),
+        const SizedBox(height: 8),
+        Text(
+          _newBest
+              ? 'NEW BEST SCORE!'
+              : 'BEST: ${store.bestScore}/${store.bestTotal}',
+          textAlign: TextAlign.center,
+          style: Night.eyebrow(_newBest ? Night.accent : Night.muted),
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          onPressed: _start,
+          style: bigButton,
+          icon: const Icon(Icons.replay_rounded),
+          label: const Text('Play again'),
+        ),
+        const SizedBox(height: 8),
+        TextButton(onPressed: _quit, child: const Text('Back to start')),
+        if (missed.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text('REVIEW · ${missed.length} MISSED',
+              style: Night.eyebrow(Night.muted)),
+          const SizedBox(height: 10),
+          for (final q in missed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Panel(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(q.prompt,
+                        style: const TextStyle(
+                            fontVariations: Night.semibold, height: 1.4)),
+                    const SizedBox(height: 8),
+                    _ReviewLine(
+                        icon: Icons.close_rounded,
+                        color: Night.bad,
+                        text: q.answers[q.picked!]),
+                    _ReviewLine(
+                        icon: Icons.check_rounded,
+                        color: Night.good,
+                        text: q.answers[q.correct]),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(
+          children: [
+            Text(value,
+                style: const TextStyle(
+                    fontFamily: Night.display,
+                    fontVariations: Night.bold,
+                    fontSize: 24)),
+            const SizedBox(height: 4),
+            Text(label,
+                style: Night.eyebrow(Night.muted).copyWith(fontSize: 10)),
+          ],
+        ),
+      );
+}
+
+class _ScoreChip extends StatelessWidget {
+  const _ScoreChip({required this.score});
+  final int score;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: Night.accent.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.star_rounded, size: 16, color: Night.accent),
+            const SizedBox(width: 4),
+            Text('$score',
+                semanticsLabel: 'Score $score',
+                style: const TextStyle(
+                    fontFamily: Night.pixel, color: Night.accent)),
+          ],
+        ),
+      );
+}
+
+enum _TileState { idle, right, wrong, faded }
+
+class _AnswerTile extends StatelessWidget {
+  const _AnswerTile({
+    required this.letter,
+    required this.text,
+    required this.state,
+    required this.onTap,
+  });
+
+  final String letter, text;
+  final _TileState state;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color border, Color fill, Color ink) = switch (state) {
+      _TileState.idle => (Night.line, Night.surface, Night.text),
+      _TileState.right => (
+          Night.good,
+          Night.good.withValues(alpha: 0.14),
+          Night.good,
+        ),
+      _TileState.wrong => (
+          Night.bad,
+          Night.bad.withValues(alpha: 0.14),
+          Night.bad,
+        ),
+      _TileState.faded => (Night.line, Night.surface, Night.muted),
+    };
+    final icon = switch (state) {
+      _TileState.right => Icons.check_circle_rounded,
+      _TileState.wrong => Icons.cancel_rounded,
+      _ => null,
+    };
+    return AnimatedOpacity(
+      opacity: state == _TileState.faded ? 0.55 : 1,
+      duration: const Duration(milliseconds: 200),
+      child: Material(
+        color: fill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+              color: border, width: state == _TileState.idle ? 1 : 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: state == _TileState.idle
+                        ? Night.surface2
+                        : border.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(letter,
+                      style: TextStyle(fontFamily: Night.pixel, color: ink)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(text,
+                      style: TextStyle(
+                          fontSize: 16,
+                          color: state == _TileState.faded
+                              ? Night.muted
+                              : Night.text)),
+                ),
+                if (icon != null) Icon(icon, color: ink, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewLine extends StatelessWidget {
+  const _ReviewLine(
+      {required this.icon, required this.color, required this.text});
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: TextStyle(color: color))),
+          ],
+        ),
+      );
 }

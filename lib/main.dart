@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'create_page.dart';
-import 'documentation.dart';
 import 'question_store.dart';
 import 'quiz_page.dart';
+import 'theme.dart';
 
-void main() {
-  runApp(const QuizApp());
-}
+void main() => runApp(const QuizApp());
 
 class QuizApp extends StatelessWidget {
   const QuizApp({super.key});
@@ -17,16 +15,13 @@ class QuizApp extends StatelessWidget {
     return MaterialApp(
       title: 'Quiz Time!',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        fontFamily: 'Comme',
-        colorScheme: const ColorScheme.dark(
-            primary: Colors.blue, secondary: Colors.purple),
-      ),
+      theme: Night.theme(),
       home: const HomePage(),
     );
   }
 }
 
+/// Bottom navigation between Play and Create.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.store});
 
@@ -50,33 +45,50 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quiz Time!', style: TextStyle(fontSize: 20)),
-        backgroundColor: Colors.purple,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: Starfield()),
+          SafeArea(
+            bottom: false,
+            // IndexedStack keeps each tab alive, so switching tabs doesn't
+            // throw away quiz progress or a half-written question.
+            child: IndexedStack(
+              index: _tab,
+              children: [
+                QuizPage(store: _store),
+                CreatePage(store: _store),
+              ],
+            ),
+          ),
+        ],
       ),
-      // IndexedStack keeps each tab alive, so switching tabs no longer
-      // throws away quiz progress or a half-written question.
-      body: ListenableBuilder(
+      bottomNavigationBar: ListenableBuilder(
         listenable: _store,
-        builder: (context, _) => IndexedStack(
-          index: _tab,
-          children: [
-            QuizPage(store: _store),
-            CreatePage(store: _store),
-            const DocumentationPage(),
+        builder: (context, _) => NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          backgroundColor: Night.surface,
+          indicatorColor: Night.accent.withValues(alpha: 0.2),
+          height: 64,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.videogame_asset_outlined),
+              selectedIcon: Icon(Icons.videogame_asset_rounded),
+              label: 'Play',
+            ),
+            NavigationDestination(
+              icon: Badge.count(
+                count: _store.custom.length,
+                isLabelVisible: _store.custom.isNotEmpty,
+                backgroundColor: Night.accent,
+                textColor: Night.accentInk,
+                child: const Icon(Icons.edit_note_rounded),
+              ),
+              label: 'Create',
+            ),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _tab,
-        onTap: (i) => setState(() => _tab = i),
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.videogame_asset), label: 'Game'),
-          BottomNavigationBarItem(icon: Icon(Icons.brush), label: 'Create'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.edit_document), label: 'Documentation'),
-        ],
       ),
     );
   }

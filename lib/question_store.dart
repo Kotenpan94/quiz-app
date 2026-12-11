@@ -17,6 +17,8 @@ class QuestionStore extends ChangeNotifier {
   static const _lastScoreKey = 'lastScore';
   static const _lastTotalKey = 'lastTotal';
   static const _bestScoreKey = 'bestScore';
+  static const _bestTotalKey = 'bestTotal';
+  static const _mutedKey = 'muted';
 
   SharedPreferences? _prefs;
   List<Question> _builtIn = [];
@@ -29,7 +31,14 @@ class QuestionStore extends ChangeNotifier {
 
   int? get lastScore => _prefs?.getInt(_lastScoreKey);
   int? get lastTotal => _prefs?.getInt(_lastTotalKey);
-  int get bestScore => _prefs?.getInt(_bestScoreKey) ?? 0;
+  int? get bestScore => _prefs?.getInt(_bestScoreKey);
+  int? get bestTotal => _prefs?.getInt(_bestTotalKey);
+  bool get muted => _prefs?.getBool(_mutedKey) ?? false;
+
+  Future<void> setMuted(bool value) async {
+    await _prefs?.setBool(_mutedKey, value);
+    notifyListeners();
+  }
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -62,10 +71,19 @@ class QuestionStore extends ChangeNotifier {
     await _saveCustom();
   }
 
-  Future<void> recordScore(int score, int total) async {
+  /// Saves this round as the last score. Returns true if it is a new best,
+  /// compared by percentage since the number of questions can change.
+  Future<bool> recordScore(int score, int total) async {
     await _prefs?.setInt(_lastScoreKey, score);
     await _prefs?.setInt(_lastTotalKey, total);
-    if (score > bestScore) await _prefs?.setInt(_bestScoreKey, score);
+    final best = bestScore, bestOf = bestTotal;
+    final isBest = total > 0 &&
+        (best == null || bestOf == null || score / total > best / bestOf);
+    if (isBest) {
+      await _prefs?.setInt(_bestScoreKey, score);
+      await _prefs?.setInt(_bestTotalKey, total);
+    }
     notifyListeners();
+    return isBest;
   }
 }

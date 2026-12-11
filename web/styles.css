@@ -1,0 +1,85 @@
+/* Matches the "night sky" theme of Gabe's portfolio site. */
+:root {
+  --bg: #121019;
+  --surface: #1b1826;
+  --line: #2f2a43;
+  --text: #ebe7f5;
+  --muted: #a9a2bf;
+  --accent: #b7a2ff;
+  --accent-ink: #15101f;
+  --sky: #8ccbf5;
+  --font-display: "Libre Baskerville", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: "Silkscreen", ui-monospace, "Courier New", monospace;
+  --max: 64rem;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--sky); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.eyebrow { font-family: var(--font-pixel); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+
+/* Header / footer (shared with the other portfolio projects) */
+.site-header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
+.brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; font-weight: 600; }
+.brand:hover { color: var(--text); }
+.monogram { font-family: var(--font-pixel); font-size: 0.875rem; line-height: 1; padding: 0.45rem 0.4rem 0.35rem; background: var(--accent); color: var(--accent-ink); border-radius: 4px; }
+.back-link { color: var(--muted); text-decoration: none; font-size: 0.9375rem; font-weight: 500; }
+.back-link:hover { color: var(--text); }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8125rem; margin-top: auto; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 1.5rem; }
+.site-footer a { color: var(--muted); }
+.site-footer .meta { flex-basis: 100%; margin: 0; font-size: 0.75rem; opacity: 0.8; }
+.site-footer .meta + .meta { margin-top: -0.4rem; }
+
+/* Intro beside a phone */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+.intro { display: grid; gap: 1rem; max-width: 30rem; }
+h1 { font-family: var(--font-display); font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); font-size: 1.1875rem; }
+.links { margin: 0.25rem 0 0; font-weight: 500; }
+
+.device {
+  width: 390px;
+  height: min(800px, calc(100dvh - 8rem));
+  min-height: 600px;
+  padding: 12px;
+  border-radius: 48px;
+  background: linear-gradient(160deg, #2a2540, #17141f);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7), 0 0 120px -40px rgb(183 162 255 / 0.35);
+}
+.screen { position: relative; width: 100%; height: 100%; border-radius: 37px; overflow: hidden; background: var(--bg); }
+#app { position: absolute; inset: 0; }
+.loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; font-family: var(--font-pixel); font-size: 0.8125rem; color: var(--muted); }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+/* Phones: the app is the page. */
+@media (max-width: 760px) {
+  .layout { display: block; padding: 0; max-width: none; }
+  .intro { display: none; }
+  .device { width: 100%; height: calc(100dvh - 3.6rem); min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .screen { border-radius: 0; }
+  .site-footer { margin-top: 0; }
+}
