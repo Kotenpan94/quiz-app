@@ -6,6 +6,8 @@ First made for RIT IGME 340 (spring 2023). Remade in 2026 for my portfolio.
 
 - Live: https://kotenpan94.github.io/quiz-app/
 
+![Playing the About Gabe deck, then making a Spanish deck with one question and playing it](media/demo.gif)
+
 ## Features
 - Decks: Gabe's Trivia (the original 2023 questions), About Gabe, and Math Sprint, which makes 10 new problems every round that get harder as you go.
 - Your own decks: create, rename and delete decks; add, edit and delete questions. Everything is saved on your device, and deletes can be undone.
@@ -13,7 +15,7 @@ First made for RIT IGME 340 (spring 2023). Remade in 2026 for my portfolio.
 - Optional timer: 20 seconds per question, from the original pitch. Running out counts as a miss.
 - Results screen with your score, last and best score per deck, and a review of every question you missed.
 - Sound effects with a mute button, and an About sheet with the original sketch and sources.
-- Night-sky design that matches my portfolio, made for phones first. On desktop the app shows inside a phone frame.
+- Night-sky design that matches my portfolio, made for phones first. On desktop the app fills the page in a centred column.
 
 ## What changed from the 2023 version
 - It could not run on the web: it saved with `dart:io` files and froze on start with `sleep()`. It now saves with shared_preferences, which works on the web and on phones.
