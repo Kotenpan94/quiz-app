@@ -169,12 +169,11 @@ class _QuizPageState extends State<QuizPage> {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             children: [
-              PageHeader(
-                eyebrow: 'TRIVIA · STUDY',
-                title: 'Quiz Time!',
-                actions: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
                   _muteButton(),
                   IconButton(
                     tooltip: 'About this app',
@@ -186,10 +185,27 @@ class _QuizPageState extends State<QuizPage> {
                   ),
                 ],
               ),
+              Text(
+                'TRIVIA · STUDY',
+                textAlign: TextAlign.center,
+                style: Night.eyebrow(),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Quiz Time!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: Night.display,
+                  fontVariations: Night.bold,
+                  fontSize: 40,
+                  height: 1.1,
+                ),
+              ),
               const SizedBox(height: 12),
               const Text(
                 'Choose a deck and answer four-choice questions. Miss one and '
                 'you see the right answer, so you learn as you go.',
+                textAlign: TextAlign.center,
                 style: TextStyle(color: Night.muted, height: 1.5, fontSize: 15),
               ),
               const SizedBox(height: 22),
@@ -210,7 +226,7 @@ class _QuizPageState extends State<QuizPage> {
           ),
         ),
         Material(
-          color: Night.bg,
+          color: Colors.transparent,
           shape: const Border(top: BorderSide(color: Night.line)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),

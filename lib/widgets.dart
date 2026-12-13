@@ -75,3 +75,25 @@ final bigButton = FilledButton.styleFrom(
   disabledBackgroundColor: Night.surface2,
   disabledForegroundColor: Night.muted,
 );
+
+/// Widest the app's content gets. On a desktop browser the app fills the
+/// page and its content sits in a centred column of this width.
+const contentWidth = 640.0;
+
+class Centered extends StatelessWidget {
+  const Centered({super.key, required this.child, this.fitHeight = false});
+  final Widget child;
+
+  /// Take only the child's height, as the bottom bar must.
+  final bool fitHeight;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    heightFactor: fitHeight ? 1 : null,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: contentWidth),
+      child: child,
+    ),
+  );
+}

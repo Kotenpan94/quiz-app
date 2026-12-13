@@ -4,6 +4,7 @@ import 'decks_page.dart';
 import 'question_store.dart';
 import 'quiz_page.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 void main() => runApp(const QuizApp());
 
@@ -52,51 +53,59 @@ class _HomePageState extends State<HomePage> {
             bottom: false,
             // IndexedStack keeps each tab alive, so switching tabs doesn't
             // throw away quiz progress or a half-written question.
-            child: IndexedStack(
-              index: _tab,
-              children: [
-                QuizPage(
-                  store: _store,
-                  onCreate: () => setState(() => _tab = 1),
-                ),
-                DecksPage(
-                  store: _store,
-                  onPlay: (deck) {
-                    _store.select(deck.id);
-                    setState(() => _tab = 0);
-                  },
-                ),
-              ],
+            child: Centered(
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  QuizPage(
+                    store: _store,
+                    onCreate: () => setState(() => _tab = 1),
+                  ),
+                  DecksPage(
+                    store: _store,
+                    onPlay: (deck) {
+                      _store.select(deck.id);
+                      setState(() => _tab = 0);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
       bottomNavigationBar: ListenableBuilder(
         listenable: _store,
-        builder: (context, _) => NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
-          backgroundColor: Night.surface,
-          indicatorColor: Night.accent.withValues(alpha: 0.2),
-          height: 64,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.videogame_asset_outlined),
-              selectedIcon: Icon(Icons.videogame_asset_rounded),
-              label: 'Play',
+        builder: (context, _) => ColoredBox(
+          color: Night.surface,
+          child: Centered(
+            fitHeight: true,
+            child: NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: (i) => setState(() => _tab = i),
+              backgroundColor: Night.surface,
+              indicatorColor: Night.accent.withValues(alpha: 0.2),
+              height: 64,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.videogame_asset_outlined),
+                  selectedIcon: Icon(Icons.videogame_asset_rounded),
+                  label: 'Play',
+                ),
+                NavigationDestination(
+                  icon: Badge.count(
+                    count: _store.mine.length,
+                    isLabelVisible: _store.mine.isNotEmpty,
+                    backgroundColor: Night.accent,
+                    textColor: Night.accentInk,
+                    child: const Icon(Icons.edit_note_rounded),
+                  ),
+                  label: 'Create',
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Badge.count(
-                count: _store.mine.length,
-                isLabelVisible: _store.mine.isNotEmpty,
-                backgroundColor: Night.accent,
-                textColor: Night.accentInk,
-                child: const Icon(Icons.edit_note_rounded),
-              ),
-              label: 'Create',
-            ),
-          ],
+          ),
         ),
       ),
     );

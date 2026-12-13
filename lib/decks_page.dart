@@ -234,98 +234,100 @@ class DeckEditor extends StatelessWidget {
         children: [
           const Positioned.fill(child: Starfield()),
           SafeArea(
-            child: ListenableBuilder(
-              listenable: store,
-              builder: (context, _) => Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                    child: Row(
-                      children: [
-                        const BackButton(color: Night.muted),
-                        const Spacer(),
-                        IconButton(
-                          tooltip: 'Rename deck',
-                          onPressed: () => _rename(context),
-                          icon: const Icon(
-                            Icons.drive_file_rename_outline,
-                            color: Night.muted,
+            child: Centered(
+              child: ListenableBuilder(
+                listenable: store,
+                builder: (context, _) => Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                      child: Row(
+                        children: [
+                          const BackButton(color: Night.muted),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: 'Rename deck',
+                            onPressed: () => _rename(context),
+                            icon: const Icon(
+                              Icons.drive_file_rename_outline,
+                              color: Night.muted,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Delete deck',
-                          onPressed: () => _deleteDeck(context),
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: Night.muted,
+                          IconButton(
+                            tooltip: 'Delete deck',
+                            onPressed: () => _deleteDeck(context),
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Night.muted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                      children: [
-                        PageHeader(eyebrow: 'YOUR DECK', title: deck.name),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () => _add(context),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(52),
-                                  side: const BorderSide(color: Night.line),
-                                  foregroundColor: Night.text,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                        children: [
+                          PageHeader(eyebrow: 'YOUR DECK', title: deck.name),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _add(context),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(52),
+                                    side: const BorderSide(color: Night.line),
+                                    foregroundColor: Night.text,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
                                   ),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: const Text('Add question'),
                                 ),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const Text('Add question'),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: deck.questions.isEmpty
+                                      ? null
+                                      : () {
+                                          Navigator.pop(context);
+                                          onPlay(deck);
+                                        },
+                                  style: bigButton,
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                  label: const Text('Play'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            'QUESTIONS · ${deck.questions.length}',
+                            style: Night.eyebrow(Night.muted),
+                          ),
+                          const SizedBox(height: 10),
+                          if (deck.questions.isEmpty)
+                            const Text(
+                              'No questions yet. Add your first one above.',
+                              style: TextStyle(color: Night.muted),
+                            ),
+                          for (var i = 0; i < deck.questions.length; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _QuestionCard(
+                                question: deck.questions[i],
+                                onEdit: () => _edit(context, i),
+                                onDelete: () => _deleteQuestion(context, i),
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: deck.questions.isEmpty
-                                    ? null
-                                    : () {
-                                        Navigator.pop(context);
-                                        onPlay(deck);
-                                      },
-                                style: bigButton,
-                                icon: const Icon(Icons.play_arrow_rounded),
-                                label: const Text('Play'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'QUESTIONS · ${deck.questions.length}',
-                          style: Night.eyebrow(Night.muted),
-                        ),
-                        const SizedBox(height: 10),
-                        if (deck.questions.isEmpty)
-                          const Text(
-                            'No questions yet. Add your first one above.',
-                            style: TextStyle(color: Night.muted),
-                          ),
-                        for (var i = 0; i < deck.questions.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _QuestionCard(
-                              question: deck.questions[i],
-                              onEdit: () => _edit(context, i),
-                              onDelete: () => _deleteQuestion(context, i),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
