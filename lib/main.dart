@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'create_page.dart';
+import 'decks_page.dart';
 import 'question_store.dart';
 import 'quiz_page.dart';
 import 'theme.dart';
@@ -55,8 +55,17 @@ class _HomePageState extends State<HomePage> {
             child: IndexedStack(
               index: _tab,
               children: [
-                QuizPage(store: _store),
-                CreatePage(store: _store),
+                QuizPage(
+                  store: _store,
+                  onCreate: () => setState(() => _tab = 1),
+                ),
+                DecksPage(
+                  store: _store,
+                  onPlay: (deck) {
+                    _store.select(deck.id);
+                    setState(() => _tab = 0);
+                  },
+                ),
               ],
             ),
           ),
@@ -79,8 +88,8 @@ class _HomePageState extends State<HomePage> {
             ),
             NavigationDestination(
               icon: Badge.count(
-                count: _store.custom.length,
-                isLabelVisible: _store.custom.isNotEmpty,
+                count: _store.mine.length,
+                isLabelVisible: _store.mine.isNotEmpty,
                 backgroundColor: Night.accent,
                 textColor: Night.accentInk,
                 child: const Icon(Icons.edit_note_rounded),

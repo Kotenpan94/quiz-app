@@ -1,0 +1,176 @@
+[
+  {
+    "id": "trivia",
+    "name": "Gabe's Trivia",
+    "description": "The original 2023 question set: a bit of everything.",
+    "questions": [
+      {
+        "question": "What is the capital of the USA?",
+        "answers": [
+          "Washington",
+          "Washington DC",
+          "Montana",
+          "New York City"
+        ],
+        "correct": 1
+      },
+      {
+        "question": "What is (2 x 4) x 8?",
+        "answers": [
+          "64",
+          "32",
+          "66",
+          "200"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Who first proposed modern daylight saving time?",
+        "answers": [
+          "George Washington",
+          "Benjamin Franklin",
+          "George Hudson",
+          "Thomas Edison"
+        ],
+        "correct": 2
+      },
+      {
+        "question": "What is the color with the Hex code of #FFFFFF?",
+        "answers": [
+          "Black",
+          "Red",
+          "Green",
+          "White"
+        ],
+        "correct": 3
+      },
+      {
+        "question": "If Mario has his opposite Wario, then Luigi has who?",
+        "answers": [
+          "Weegee",
+          "Waluigi",
+          "Bowser",
+          "Wawaluigi"
+        ],
+        "correct": 1
+      },
+      {
+        "question": "What holiday celebrates the Jewish new year?",
+        "answers": [
+          "Rosh Hashanah",
+          "Yom Kippur",
+          "Shabbat",
+          "Passover"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Which game is made by the company miHoYo?",
+        "answers": [
+          "Granblue Fantasy",
+          "Fire Emblem Heroes",
+          "Genshin Impact",
+          "Doki Doki Literature Club"
+        ],
+        "correct": 2
+      },
+      {
+        "question": "Who is the main protagonist of Xenoblade Chronicles 2?",
+        "answers": [
+          "Shulk",
+          "Rex",
+          "Matthew",
+          "Mio"
+        ],
+        "correct": 1
+      },
+      {
+        "question": "What instrument is not a part of the brass family?",
+        "answers": [
+          "Clarinet",
+          "Tuba",
+          "French Horn",
+          "Trumpet"
+        ],
+        "correct": 0
+      }
+    ]
+  },
+  {
+    "id": "about-gabe",
+    "name": "About Gabe",
+    "description": "How well do you know the developer?",
+    "questions": [
+      {
+        "question": "What is my name?",
+        "answers": [
+          "Gabriel",
+          "Jake",
+          "Spencer",
+          "Nick"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "What is the name of my cat?",
+        "answers": [
+          "Harry",
+          "Cosmo",
+          "Hunter",
+          "Rufus"
+        ],
+        "correct": 2
+      },
+      {
+        "question": "Where did I study?",
+        "answers": [
+          "RIT",
+          "NYU",
+          "Drexel",
+          "Penn State"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "What was my major?",
+        "answers": [
+          "Game Design and Development",
+          "Computer Engineering",
+          "Film and Animation",
+          "Graphic Design"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "What kind of art do I make for my games?",
+        "answers": [
+          "Pixel art",
+          "Oil painting",
+          "3D sculpting",
+          "Watercolor"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Which engine did I use to make Shoot 'em Up?",
+        "answers": [
+          "Unity",
+          "Unreal Engine",
+          "Godot",
+          "GameMaker"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "What framework is this quiz app built with?",
+        "answers": [
+          "Flutter",
+          "React Native",
+          "SwiftUI",
+          "Unity"
+        ],
+        "correct": 0
+      }
+    ]
+  }
+]

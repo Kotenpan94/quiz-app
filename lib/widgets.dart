@@ -16,29 +16,29 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(eyebrow, style: Night.eyebrow()),
-                const SizedBox(height: 6),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: Night.display,
-                    fontVariations: Night.bold,
-                    fontSize: 30,
-                    height: 1.1,
-                  ),
-                ),
-              ],
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(eyebrow, style: Night.eyebrow()),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              style: const TextStyle(
+                fontFamily: Night.display,
+                fontVariations: Night.bold,
+                fontSize: 30,
+                height: 1.1,
+              ),
             ),
-          ),
-          ...actions,
-        ],
-      );
+          ],
+        ),
+      ),
+      ...actions,
+    ],
+  );
 }
 
 /// A rounded card on the night sky.
@@ -54,14 +54,14 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Night.surface.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Night.line),
-        ),
-        child: child,
-      );
+    padding: padding,
+    decoration: BoxDecoration(
+      color: Night.surface.withValues(alpha: 0.92),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: Night.line),
+    ),
+    child: child,
+  );
 }
 
 final bigButton = FilledButton.styleFrom(

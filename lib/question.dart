@@ -37,8 +37,49 @@ class Question {
   }
 
   Map<String, dynamic> toJson() => {
-        'question': prompt,
-        'answers': answers,
-        'correct': correct,
-      };
+    'question': prompt,
+    'answers': answers,
+    'correct': correct,
+  };
+}
+
+/// A named set of questions. Built-in decks ship with the app and can't be
+/// edited; the player's own decks are saved on the device.
+class Deck {
+  Deck({
+    required this.id,
+    required this.name,
+    this.description = '',
+    List<Question>? questions,
+    this.builtIn = false,
+    this.math = false,
+  }) : questions = questions ?? [];
+
+  final String id;
+  String name;
+  final String description;
+  final List<Question> questions;
+  final bool builtIn;
+
+  /// The Math Sprint deck makes fresh questions every round (see math.dart).
+  final bool math;
+
+  bool get editable => !builtIn;
+
+  factory Deck.fromJson(Map<String, dynamic> json, {bool builtIn = false}) =>
+      Deck(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        description: (json['description'] as String?) ?? '',
+        builtIn: builtIn,
+        questions: (json['questions'] as List)
+            .map((q) => Question.fromJson(q as Map<String, dynamic>))
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'questions': questions.map((q) => q.toJson()).toList(),
+  };
 }
