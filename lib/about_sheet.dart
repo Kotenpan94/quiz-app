@@ -19,6 +19,7 @@ Future<void> showAbout(BuildContext context) {
 
 // From the 2023 app's Documentation tab.
 const _sources = [
+  ('Source code on GitHub', 'https://github.com/Kotenpan94/quiz-app'),
   (
     'Using SharedPreferences in Flutter',
     'https://medium.flutterdevs.com/using-sharedpreferences-in-flutter-251755f07127',
@@ -77,6 +78,11 @@ class _About extends StatelessWidget {
           'questions, see the right answer when you miss, and write your own '
           'questions to study from. Your questions and scores stay on this device.',
           style: p,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Built with Flutter · IGME 340 at RIT, spring 2023, remade in 2026',
+          style: TextStyle(color: Night.muted, fontSize: 13),
         ),
         const SizedBox(height: 24),
         const Text('How it started', style: h),

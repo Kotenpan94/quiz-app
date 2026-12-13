@@ -31,7 +31,7 @@ a:hover { color: var(--accent); }
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .eyebrow { font-family: var(--font-pixel); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
 
-/* Header / footer (shared with the other portfolio projects) */
+/* Header (shared with the other portfolio projects) */
 .site-header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; font-weight: 600; }
@@ -39,17 +39,19 @@ a:hover { color: var(--accent); }
 .monogram { font-family: var(--font-pixel); font-size: 0.875rem; line-height: 1; padding: 0.45rem 0.4rem 0.35rem; background: var(--accent); color: var(--accent-ink); border-radius: 4px; }
 .back-link { color: var(--muted); text-decoration: none; font-size: 0.9375rem; font-weight: 500; }
 .back-link:hover { color: var(--text); }
-.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8125rem; margin-top: auto; }
-.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 1.5rem; }
-.site-footer a { color: var(--muted); }
-.site-footer .meta { flex-basis: 100%; margin: 0; font-size: 0.75rem; opacity: 0.8; }
-.site-footer .meta + .meta { margin-top: -0.4rem; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* The app fills the page below the header; Flutter centres its own content. */
-.stage { display: block; }
-.app-area { position: relative; height: calc(100dvh - 3.6rem); min-height: 520px; background: var(--bg); }
+.stage { flex: 1; min-height: 0; display: flex; }
+.app-area { position: relative; flex: 1; background: var(--bg); }
+
+/* The page itself never scrolls: only the app's lists do. Without this,
+   scrolling past the end of a list carried on and scrolled the page. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { height: 100dvh; min-height: 0; }
+.header-links { display: flex; gap: 1.25rem; }
+@media (max-width: 520px) { .source-link { display: none; } }
 #app { position: absolute; inset: 0; }
 .loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; font-family: var(--font-pixel); font-size: 0.8125rem; color: var(--muted); }
 .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
