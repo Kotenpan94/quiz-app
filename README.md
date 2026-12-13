@@ -5,6 +5,7 @@ A trivia game that doubles as a study tool, by Gabe Goldsteen. Pick a deck, answ
 First made for RIT IGME 340 (spring 2023). Remade in 2026 for my portfolio.
 
 - Live: https://kotenpan94.github.io/quiz-app/
+- Case study: https://claude.ai/artifact/TUFobWo6T9AKzLRi2RygnE
 
 ![Playing the About Gabe deck, then making a Spanish deck with one question and playing it](media/demo.gif)
 
